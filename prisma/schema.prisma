@@ -1,0 +1,194 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Kullanıcı Modeli
+model User {
+  id            String      @id @default(cuid())
+  email         String      @unique
+  name          String
+  password      String
+  role          UserRole    @default(EKSPER)
+  company       String?
+  phone         String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  degerlemeler  Degerleme[]
+}
+
+enum UserRole {
+  ADMIN
+  EKSPER
+  VIEWER
+}
+
+// Değerleme Ana Model
+model Degerleme {
+  id                  String            @id @default(cuid())
+  userId              String
+  user                User              @relation(fields: [userId], references: [id])
+  
+  tip                 DegerlemeTipi
+  durum               DegerlemeDurum    @default(TASLAK)
+  
+  // Tapu Bilgileri
+  il                  String
+  ilce                String
+  mahalle             String
+  ada                 String
+  parsel              String
+  yuzolcumu           String
+  malik_adi           String
+  malik_tckn          String?
+  gayrimenkul_cinsi   String
+  tapu_tarihi         DateTime
+  nitelik             String?
+  pafta_no            String?
+  
+  // Konum Bilgileri
+  enlem               Float?
+  boylam              Float?
+  adres               String?
+  
+  // Değerleme Sonucu
+  piyasa_degeri       Decimal?          @db.Decimal(15, 2)
+  tasarruf_degeri     Decimal?          @db.Decimal(15, 2)
+  kredi_degeri        Decimal?          @db.Decimal(15, 2)
+  
+  // AI Üretilen Metinler
+  degerleme_notlari   String?           @db.Text
+  pazar_analizi       String?           @db.Text
+  sonuc_raporu        String?           @db.Text
+  
+  // Dosyalar
+  tapu_pdf_url        String?
+  fotograf_urls       String[]
+  nihai_rapor_url     String?
+  
+  // Tarihler
+  degerleme_tarihi    DateTime          @default(now())
+  tamamlanma_tarihi   DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  
+  // Tip-spesifik detaylar
+  tarlaDetay          TarlaDegerleme?
+  konutDetay          KonutDegerleme?
+  dukkanDetay         DukkanDegerleme?
+  cinsTahsisliDetay   CinsTahsisliDegerleme?
+}
+
+enum DegerlemeTipi {
+  TARLA
+  KONUT
+  DUKKAN
+  CINS_TAHSISLI
+}
+
+enum DegerlemeDurum {
+  TASLAK
+  INCELEME
+  TAMAMLANDI
+  IPTAL
+}
+
+// Tarla Değerleme Detayları
+model TarlaDegerleme {
+  id                String      @id @default(cuid())
+  degerlemeId       String      @unique
+  degerleme         Degerleme   @relation(fields: [degerlemeId], references: [id])
+  
+  arazi_sinifi      String?     // 1, 2, 3, 4, 5, 6 sınıf
+  tarla_tipi        String?     // Sulu, kuru
+  toprak_kalitesi   String?
+  sulama_durumu     String?
+  ekim_alani        Decimal?    @db.Decimal(10, 2)
+  urun_cinsi        String?
+  verimlilik        String?
+  yola_mesafe       Int?        // metre
+  
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+// Konut Değerleme Detayları
+model KonutDegerleme {
+  id                String      @id @default(cuid())
+  degerlemeId       String      @unique
+  degerleme         Degerleme   @relation(fields: [degerlemeId], references: [id])
+  
+  bina_yasi         Int?
+  kat_sayisi        Int?
+  bulundugu_kat     Int?
+  brut_alan         Decimal?    @db.Decimal(10, 2)
+  net_alan          Decimal?    @db.Decimal(10, 2)
+  oda_sayisi        String?     // 1+1, 2+1, 3+1 vb.
+  banyo_sayisi      Int?
+  balkon_varmi      Boolean     @default(false)
+  otopark_varmi     Boolean     @default(false)
+  esyali_mi         Boolean     @default(false)
+  
+  isitma_tipi       String?
+  yapit_turu        String?     // Betonarme, kagir vb.
+  cephe             String?     // Kuzey, Güney vb.
+  manzara           String?
+  
+  site_icerisinde   Boolean     @default(false)
+  guvenlik          Boolean     @default(false)
+  sosyal_tesis      Boolean     @default(false)
+  
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+// Dükkan Değerleme Detayları
+model DukkanDegerleme {
+  id                String      @id @default(cuid())
+  degerlemeId       String      @unique
+  degerleme         Degerleme   @relation(fields: [degerlemeId], references: [id])
+  
+  isyeri_turu       String?     // Dükkan, Ofis, Mağaza
+  brut_alan         Decimal?    @db.Decimal(10, 2)
+  net_alan          Decimal?    @db.Decimal(10, 2)
+  kat               Int?
+  giris_sayisi      Int?
+  vitrin_varmi      Boolean     @default(false)
+  depo_varmi        Boolean     @default(false)
+  wc_varmi          Boolean     @default(false)
+  
+  konumu            String?     // Ana cadde, ara sokak
+  yaya_trafigi      String?     // Yoğun, orta, az
+  arac_trafigi      String?
+  
+  kira_getirisi     Decimal?    @db.Decimal(10, 2)
+  kiralik_mi        Boolean     @default(false)
+  
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+// Cins Tahsisli Değerleme
+model CinsTahsisliDegerleme {
+  id                String      @id @default(cuid())
+  degerlemeId       String      @unique
+  degerleme         Degerleme   @relation(fields: [degerlemeId], references: [id])
+  
+  tahsis_turu       String?     // Konut, İşyeri, Diğer
+  kat_mülkiyeti     Boolean     @default(false)
+  arsa_payi         String?
+  blok              String?
+  bagimsiz_bolum    String?
+  
+  ortak_alan_payi   Decimal?    @db.Decimal(10, 4)
+  aidat_tutari      Decimal?    @db.Decimal(10, 2)
+  
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}

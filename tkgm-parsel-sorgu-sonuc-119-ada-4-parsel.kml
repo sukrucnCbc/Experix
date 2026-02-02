@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Placemark>
+    <name>Albayrak Mahallesi 119-ada-4-parsel</name>
+    <ExtendedData>
+      <Data name="İl">
+        <value>Amasya</value>
+      </Data>
+      <Data name="İlçe">
+        <value>Merkez</value>
+      </Data>
+      <Data name="Mahalle">
+        <value>Albayrak</value>
+      </Data>
+      <Data name="Ada">
+        <value>119</value>
+      </Data>
+      <Data name="ParselNo">
+        <value>4</value>
+      </Data>
+      <Data name="Alan">
+        <value>16.839,83</value>
+      </Data>
+      <Data name="Pafta">
+        <value>H36a.03.C.1</value>
+      </Data>
+      <Data name="Nitelik">
+        <value>Tarla</value>
+      </Data>
+      <Data name="Mevkii">
+        <value>Ceğler</value>
+      </Data>
+    </ExtendedData>
+    <Polygon>
+      <outerBoundaryIs>
+        <LinearRing>
+          <coordinates>36.131909999999998,40.471240000000002
+36.131900000000002,40.471260000000001
+36.131619999999998,40.471130000000002
+36.131430000000002,40.471080000000001
+36.131300000000003,40.471040000000002
+36.131140000000002,40.470939999999999
+36.130989999999997,40.470790000000001
+36.130879999999998,40.470669999999998
+36.130560000000003,40.470550000000003
+36.130180000000003,40.470440000000004
+36.130290000000002,40.470210000000002
+36.130560000000003,40.46996
+36.13062,40.469659999999998
+36.131140000000002,40.469999999999999
+36.132100000000001,40.470210000000002
+36.132559999999998,40.47045
+36.132599999999996,40.470460000000003
+36.132390000000001,40.470640000000003
+36.131909999999998,40.471240000000002</coordinates>
+        </LinearRing>
+      </outerBoundaryIs>
+    </Polygon>
+  </Placemark>
+</kml>
